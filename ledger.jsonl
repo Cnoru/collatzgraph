@@ -105,3 +105,4 @@
 {"problem": "S0137", "result": "proved", "by": "juwonlee718", "by_id": 252180009, "pr": 244, "received_at": "2026-12-09T14:07:30Z", "points": 28, "commit": "d2fa0ea1b342d5abcc52a59ca4c1e07ed6cc5a6b"}
 {"problem": "S0136", "result": "proved", "by": "juwonlee718", "by_id": 252180009, "pr": 246, "received_at": "2026-12-09T14:09:30Z", "points": 30, "commit": "40222749a52325db63fc4e42005221c464e61f91"}
 {"problem": "S0132", "result": "proved", "by": "juwonlee718", "by_id": 252180009, "pr": 248, "received_at": "2026-12-09T14:11:48Z", "points": 556, "commit": "99ae86122e33c90ab8497ac42f7f76dce0b4acb0"}
+{"problem": "S0131", "result": "proved", "by": "juwonlee718", "by_id": 252180009, "pr": 250, "received_at": "2026-12-09T14:13:30Z", "points": 557, "commit": "d28ce9aad486500f35137968edc605e4d225591f"}
