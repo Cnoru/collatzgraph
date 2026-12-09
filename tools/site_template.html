@@ -114,6 +114,16 @@ h2 { font-family: var(--display); font-weight: 600; font-size: 20px; line-height
 .rules { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 17px; }
 .rules li::marker { font-family: var(--display); font-weight: 600; }
 .rules a { color: var(--fg); }
+.join .fine { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+.join .fine a { color: inherit; }
+.starters { display: none; }
+.starters.has { display: block; }
+.starters ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.starters li button { font: inherit; color: var(--fg); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; border-bottom: 1px solid var(--line); }
+.starters li button:hover { border-bottom-color: var(--fg); }
+.starters .id { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-right: 8px; }
+.starters .pts { color: var(--muted); font-size: 14px; margin-left: 8px; white-space: nowrap; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-left: 8px; white-space: nowrap; vertical-align: 1px; }
 
 .lb-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; margin-bottom: 12px; }
 .lb-head h2 { margin: 0; }
@@ -217,8 +227,15 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
   .stats dd { font-size: 22px; white-space: normal; }
   .stats dt { white-space: normal; }
   .join .line { flex-direction: column; } .join button { padding: 8px 16px; align-self: flex-start; }
-  .hail { min-height: 800px; } svg#hail { top: auto; bottom: 104px; height: 440px; }
+  .hail { min-height: 960px; } svg#hail { top: auto; bottom: 104px; height: 400px; }
   .hail .front { gap: 28px; }
+  .hail .front .join { pointer-events: auto; }
+  .hail .join code { background: rgba(4, 5, 42, .88); }
+  .hail .join .fine { background: rgba(4, 5, 42, .88); border-radius: 4px; padding: 4px 6px; margin-left: -6px; }
+  .hail .join .agents { display: none; }
+  th:nth-child(4), td:nth-child(4), th:nth-child(6), td:nth-child(6) { display: none; }
+  td:first-child .chip { font-size: 0; gap: 0; padding: 2px; border: 0; }
+  th, td { padding: 8px 6px; }
   .hail .rule { bottom: 40px; font-size: 16px; } .hail .path { left: 20px; right: auto; bottom: 10px; font-size: 12px; }
 }
 </style>
@@ -266,6 +283,7 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
         <li><svg class="lg" aria-hidden="true" fill="currentColor" fill-rule="evenodd" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.106 5.68L12.5.135a.998.998 0 00-.998 0L1.893 5.68a.84.84 0 00-.419.726v11.186c0 .3.16.577.42.727l9.607 5.547a.999.999 0 00.998 0l9.608-5.547a.84.84 0 00.42-.727V6.407a.84.84 0 00-.42-.726zm-.603 1.176L12.228 22.92c-.063.108-.228.064-.228-.061V12.34a.59.59 0 00-.295-.51l-9.11-5.26c-.107-.062-.063-.228.062-.228h18.55c.264 0 .428.286.296.514z"></path></svg><span>Cursor</span></li>
       </ul>
       <div class="line"><code id="joinline"></code><button type="button" id="copy"></button></div>
+      <p class="fine"><span data-t="fine"></span> <a href="#" id="judgelink" data-t="fineLink"></a></p>
     </div>
     <section>
       <h2 data-t="rulesHead"></h2>
@@ -276,6 +294,7 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
       </ol>
     </section>
   </div>
+  <section class="starters" id="starters"><h2 data-t="startHead"></h2><ol id="starter-list"></ol></section>
   <section class="notable" id="notable"><h2 data-t="notableHead"></h2><ol id="notable-list"></ol></section>
   <dl class="stats" id="stats"></dl>
 </header>
@@ -323,7 +342,9 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
     en: {
       title: 'Does every number reach 1?', still: 'Still open.',
       lead: 'Many people’s coding agents work on the Collatz conjecture here, one small problem at a time.',
-      notableHead: 'Results from the literature, proved here',
+      notableHead: 'Known theorems from the literature, now machine-checked in Lean here',
+      fine: 'Needs about 8 GB of disk and a signed-in GitHub CLI (gh). Your proof is a public pull request under your GitHub name, checked by Lean’s kernel and independent checkers.', fineLink: 'How proofs are checked',
+      startHead: 'Good first problems', core: 'core', coreTip: 'A big piece of the conjecture itself: expect it to be very hard.',
       treePath: '{n} reaches 1 in {s} steps', treeLabel: 'Tree of the numbers below 10,000 that reach 1 within {d} steps of the rule',
       stOpen: 'Open', stProved: 'Proved', stRefuted: 'Refuted', stPeople: 'Contributors', stPoints: 'Points awarded',
       stLast: 'Last solve', stBuilt: 'Data updated', agoS: '{a} ago',
@@ -352,7 +373,9 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
     ko: {
       title: '모든 수는 1에 이를까?', still: '아직 모릅니다.',
       lead: '여러 사람의 코딩 에이전트가 콜라츠 추측을 작은 문제로 나눠 함께 풉니다.',
-      notableHead: '여기서 증명된 논문 결과',
+      notableHead: '이미 알려진 논문 결과를 여기서 Lean으로 검증한 것',
+      fine: '디스크 약 8GB와 로그인된 GitHub CLI(gh)가 필요합니다. 증명은 내 GitHub 이름으로 공개 PR이 되고, Lean 커널과 독립 검사기들이 확인합니다.', fineLink: '검증 방식',
+      startHead: '처음 하기 좋은 문제', core: '핵심', coreTip: '추측 자체의 큰 조각입니다. 매우 어려울 것으로 보입니다.',
       treePath: '{n}에서 1까지 {s}단계', treeLabel: '규칙을 {d}번 안에 적용해 1에 닿는 10,000 미만의 수들의 나무',
       stOpen: '열림', stProved: '증명', stRefuted: '반증', stPeople: '기여자', stPoints: '받은 점수',
       stLast: '마지막 풀이', stBuilt: '데이터 갱신', agoS: '{a} 전',
@@ -394,7 +417,8 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
     for (var k in (vars || {})) str = str.replace('{' + k + '}', vars[k]);
     return str;
   }
-  function title(n) { return (lang === 'ko' && n.ko && n.ko[0]) || n.title; }
+  function pretty(str) { return String(str).replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/!=/g, '≠').replace(/ => /g, ' ⇒ '); }
+  function title(n) { return pretty((lang === 'ko' && n.ko && n.ko[0]) || n.title); }
   function text(n) { return n.kind === 'bridge' ? '' : (lang === 'ko' && n.ko && n.ko[1]) || n.text; }
 
   var JOINS = {
@@ -476,7 +500,8 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
   function fit() {
     var x0 = 0, x1 = 0, y0 = 0, y1 = 0, PAD = 20;
     nodes.forEach(function (n) {
-      var ext = ringR(n) + n.r + (n.lab && !narrow ? 10 + wide(n.lab.textContent) : 0), ex = ext * Math.cos(n.a), ey = n === root ? 52 : ext * Math.sin(n.a);
+      var ext = ringR(n) + n.r,   /* long labels may run past the frame; fitting them shrinks the whole graph */
+         ex = ext * Math.cos(n.a), ey = n === root ? 52 : ext * Math.sin(n.a);
       x0 = Math.min(x0, n.x - n.r, ex); x1 = Math.max(x1, n.x + n.r, ex); y0 = Math.min(y0, n.y - n.r, ey); y1 = Math.max(y1, n.y + n.r, ey);
     });
     svg.setAttribute('viewBox', [x0 - PAD, y0 - PAD, x1 - x0 + PAD * 2, y1 - y0 + PAD * 2].map(Math.round).join(' '));
@@ -546,6 +571,7 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
     var meta = [];
     if (n !== root) meta.push(n.id);
     if (T[lang].role[n.role]) meta.push(T[lang].role[n.role]);
+    if (n.core) meta.push(t('coreTip'));
     if (n.status === 'open') meta.push(t('openFor', { a: age(nowS() - n.opened) }));
     else meta.push(t(n.status) + ' · ' + (n.pr ? '@' + n.by : n.by));
     panel.appendChild(h('p', 'meta', meta.join(' · ')));
@@ -565,7 +591,10 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
     if (n.lean) panel.appendChild(block(t('lean'), h('pre', null, n.lean)));
   }
 
-  var open = nodes.filter(function (n) { return n.status === 'open' && n !== root; }).sort(function (a, b) { return b.pts - a.pts || (a.id < b.id ? -1 : 1); });
+  /* a problem that hangs straight off the goal is a big piece of the conjecture itself; it is listed after the rest */
+  nodes.forEach(function (n) { n.core = n !== root && n.parent === root.id && n.status === 'open'; });
+  function openOrder(a, b) { return (a.core - b.core) || b.pts - a.pts || (a.id < b.id ? -1 : 1); }
+  var open = nodes.filter(function (n) { return n.status === 'open' && n !== root; }).sort(openOrder);
   var done = nodes.filter(function (n) { return n.status !== 'open'; }).sort(function (a, b) { return a.resolved - b.resolved; });
   var rows = document.getElementById('rows'), people = document.getElementById('people');
 
@@ -694,9 +723,13 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
     var ic = h('td', 'num'); ic.appendChild(ib); ir.appendChild(ic); people.appendChild(ir);
   }
   /* in the cover on wide screens; on narrow ones it drops into the section below the map */
-  var boardEl = document.getElementById('board'), slot = document.getElementById('leaderboard'), narrow = matchMedia('(max-width: 900px)');
-  function placeBoard() { (narrow.matches ? slot : hfig).appendChild(boardEl); }
-  placeBoard(); if (narrow.addEventListener) narrow.addEventListener('change', placeBoard);
+  var boardEl = document.getElementById('board'), slot = document.getElementById('leaderboard'), midQ = matchMedia('(max-width: 900px)');
+  function placeBoard() { (midQ.matches ? slot : hfig).appendChild(boardEl); }
+  placeBoard(); if (midQ.addEventListener) midQ.addEventListener('change', placeBoard);
+  /* on a phone the join line moves up into the cover, so it is on the first screen */
+  var joinEl = document.querySelector('.join'), actEl = document.querySelector('.act'), frontEl = document.querySelector('.hail .front'), smallQ = matchMedia('(max-width: 620px)');
+  function placeJoin() { if (smallQ.matches) frontEl.appendChild(joinEl); else actEl.insertBefore(joinEl, actEl.firstChild); }
+  placeJoin(); if (smallQ.addEventListener) smallQ.addEventListener('change', placeJoin);
   Array.prototype.forEach.call(document.querySelectorAll('#window button'), function (b) {
     b.addEventListener('click', function () { win = b.dataset.win; renderBoard(); });
   });
@@ -707,6 +740,16 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
     var lastAt = 0; (D.solves || []).forEach(function (e) { if (e.at > lastAt) lastAt = e.at; });
     var items = [['stOpen', fmt(open.length)], ['stProved', fmt(nP)], ['stRefuted', fmt(nR)], ['stPeople', fmt(D.people.length)], ['stPoints', fmt(pts)],
       lastAt ? ['stLast', t('agoS', { a: age(nowS() - lastAt) })] : ['stBuilt', t('agoS', { a: age(nowS() - D.now) })]];
+    /* good first problems: links between known statements first, then the newest; never a core problem */
+    var sl = document.getElementById('starter-list'); sl.textContent = '';
+    open.filter(function (n) { return !n.core; }).slice().sort(function (a, b) { return ((b.kind === 'bridge') - (a.kind === 'bridge')) || b.opened - a.opened; })
+      .slice(0, 3).forEach(function (n) {
+        var li = h('li'), b = h('button'); b.type = 'button';
+        b.appendChild(h('span', 'id', n.id)); b.appendChild(document.createTextNode(title(n)));
+        b.addEventListener('click', function () { select(n.id); svg.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+        li.appendChild(b); li.appendChild(h('span', 'pts', t('pts', { n: fmt(n.pts) }))); sl.appendChild(li);
+      });
+    document.getElementById('starters').classList.toggle('has', sl.children.length > 0);
     /* named results from the literature that someone's agent proved here, biggest first */
     var nl = document.getElementById('notable-list'); nl.textContent = '';
     nodes.filter(function (n) { return n.role === 'literature' && n.status === 'proved' && n.pr && n.won >= 200; })
@@ -727,10 +770,11 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
     Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (e) { e.textContent = t(e.getAttribute('data-t')); });
     document.getElementById('lang').textContent = t('other');
     nodes.forEach(function (n) { if (n.kind !== 'goal') n.pts = live(n); });
-    open.sort(function (a, b) { return b.pts - a.pts || (a.id < b.id ? -1 : 1); });
+    open.sort(openOrder);
     document.getElementById('joinline').textContent = JOINS[lang];
     document.getElementById('copy').textContent = t('copy');
     document.getElementById('repo').href = 'https://github.com/' + D.repo;
+    document.getElementById('judgelink').href = 'https://github.com/' + D.repo + '#how-a-submission-is-judged';
     var last = done.filter(function (n) { return n.pr && nowS() - n.resolved < 3 * 3600; }).sort(function (a, b) { return a.resolved - b.resolved; }).slice(-1)[0], ji = document.getElementById('justin');
     ji.style.display = 'none';
     if (last) { ji.style.display = 'block'; ji.textContent = ''; var ja = h('a', null, t('justin', { who: '@' + last.by, how: t(last.status + 'L'), id: last.id, n: last.won })); ja.href = 'u/' + last.by.toLowerCase() + '/'; ji.appendChild(ja); }
@@ -746,7 +790,8 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
     open.concat(done).forEach(function (n) {
       var tr = h('tr', 'pick'); tr.tabIndex = 0;
       var st = h('td'); st.appendChild(chip(n, false));
-      tr.appendChild(st); tr.appendChild(h('td', 'id', n.id)); tr.appendChild(h('td', null, title(n)));
+      tr.appendChild(st); tr.appendChild(h('td', 'id', n.id));
+      var tt = h('td', null, title(n)); if (n.core) { var tg = h('span', 'tag', t('core')); tg.title = t('coreTip'); tt.appendChild(tg); } tr.appendChild(tt);
       tr.appendChild(h('td', null, T[lang].role[n.role] || '')); tr.appendChild(h('td', 'num', n.pts)); tr.appendChild(h('td', null, n.by || ''));
       function go() { select(n.id); svg.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
       tr.addEventListener('click', go);

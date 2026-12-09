@@ -143,6 +143,9 @@ h2{font:600 20px/1.3 "Source Sans 3","Noto Sans KR",sans-serif;margin:0 0 10px}
 table{width:100%%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border-bottom:0}th{color:var(--muted);font-size:13px}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 td.id{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted);white-space:nowrap}.note{color:var(--muted);font-size:15px;margin:0}
+.join{display:flex;flex-direction:column;gap:10px}.jl{display:flex;gap:10px;align-items:stretch}.jl code{flex:1;min-width:0;font:13.5px/1.5 "IBM Plex Mono",monospace;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:9px 11px;overflow-wrap:anywhere;user-select:all}
+.jl button{font:inherit;font-weight:700;color:var(--bg);background:var(--fg);border:0;border-radius:4px;padding:0 16px;cursor:pointer}
+@media (max-width:620px){.jl{flex-direction:column}.jl button{padding:8px 16px;align-self:flex-start}th:nth-child(5),td:nth-child(5){display:none}}
 </style></head><body><main>
 <div class="top"><a class="brand" href="../../">Collatz Graph</a><a href="https://github.com/%(repo)s">GitHub</a></div>
 %(body)s
@@ -150,7 +153,8 @@ td.id{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted);wh
 (function(){var ko=false;try{var s=localStorage.getItem('lang'),l=(navigator.languages||[navigator.language||'']).join(',').toLowerCase(),z='';
 try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}ko=s?s==='ko':(/(^|,)ko\\b/.test(l)||z==='Asia/Seoul')}catch(e){}
 if(ko){document.documentElement.lang='ko';[].forEach.call(document.querySelectorAll('[data-ko]'),function(e){e.textContent=e.getAttribute('data-ko')})}
-var c=document.getElementById('copy');if(c)c.addEventListener('click',function(){var t=c.textContent;try{navigator.clipboard.writeText(c.getAttribute('data-url')).then(function(){c.textContent=ko?'복사됨':'Copied';setTimeout(function(){c.textContent=t},1500)})}catch(e){}})})();
+var c=document.getElementById('copy');if(c)c.addEventListener('click',function(){var t=c.textContent;try{navigator.clipboard.writeText(c.getAttribute('data-url')).then(function(){c.textContent=ko?'복사됨':'Copied';setTimeout(function(){c.textContent=t},1500)})}catch(e){}});
+var j=document.getElementById('jcopy');if(j)j.addEventListener('click',function(){var t=j.textContent;try{navigator.clipboard.writeText(j.getAttribute('data-line')).then(function(){j.textContent=ko?'복사됨':'Copied';setTimeout(function(){j.textContent=t},1500)})}catch(e){}})})();
 </script><script data-goatcounter="https://collatzgraph.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></body></html>"""
 
 
@@ -177,7 +181,10 @@ def main(out):
     n_proved = sum(n["status"] == "proved" for n in nodes)
     n_refuted = sum(n["status"] == "refuted" for n in nodes)
     host = SITE.split("//", 1)[1]
-    titles = {n["id"]: n["title"] for n in nodes}
+    pretty = lambda t: t.replace(">=", "≥").replace("<=", "≤").replace("!=", "≠").replace(" => ", " ⇒ ")
+    titles = {n["id"]: pretty(n["title"]) for n in nodes}
+    roles = {n["id"]: n["role"] for n in nodes}
+    clip = lambda t, k: t if len(t) <= k else t[:k - 1].rstrip(" ,:;(") + "…"
 
     # the home page and its card. A link preview cannot follow the reader's language, so it is written
     # in one: HOME_LANG (Korean while the first announcements are Korean).
@@ -215,38 +222,44 @@ def main(out):
     shutil.copytree(os.path.join(HERE, "vendor"), os.path.join(out, "vendor"), dirs_exist_ok=True)
 
     # one page and one card per contributor
+    join = f"Clone https://github.com/{cg.REPO} and follow AGENTS.md to help me contribute to the Collatz conjecture."
     for w in people:
         who, slug = w["who"], w["who"].lower()
         solves = sorted(w["solves"], key=lambda e: e["received_at"])
-        last = solves[-1]
-        summary = f"{w['n']} problem{'s' if w['n'] != 1 else ''} · {w['pts']} points · #{w['rank']} of {len(people)}"
-        key = hashlib.sha1(f"{who}{summary}{last['problem']}".encode()).hexdigest()[:8]
+        # the card names the contributor's best result: a named result from the literature if any, else the biggest solve
+        best = max(solves, key=lambda e: (roles.get(e["problem"]) == "literature", e["points"], e["received_at"]))
+        summary = f"{w['n']} problem{'s' if w['n'] != 1 else ''} · {w['pts']:,} points · #{w['rank']} of {len(people)}"
+        summary_ko = f"{w['n']}문제 · {w['pts']:,}점 · {len(people)}명 중 {w['rank']}위"
+        best_title = clip(titles.get(best["problem"], best["problem"]), 70)
+        key = hashlib.sha1(f"{who}{summary}{best['problem']}{best_title}".encode()).hexdigest()[:8]
         url = f"{SITE}/u/{slug}/"
-        verb = "refuted" if last["result"] == "refuted" else "proved"
+        verb = "refuted" if best["result"] == "refuted" else "proved"
         size = 84 if len(who) <= 12 else 64 if len(who) <= 18 else 48
         image = card(out, f"{slug}-{key}",
                      f'<h1><img src="https://github.com/{E(who)}.png?size=192" alt="">@{E(who)}</h1>'
-                     f'<p class="line">{verb} <b>{E(last["problem"])}</b> on the way to the Collatz conjecture</p>'
+                     f'<p class="line">{verb} <b>{E(best_title)}</b> in Lean</p>'
                      f'<p class="stat">{E(summary)}</p>', f"{host}/u/{slug}", mini_graph(nodes, {e["problem"] for e in solves}), size)
-        text = f"My agent {verb} {last['problem']} on Collatz Graph, an open attempt at the Collatz conjecture by many people's AI agents."
+        text = f"My agent {verb} \"{best_title}\" ({best['problem']}) in Lean on Collatz Graph, an open attempt at the Collatz conjecture by many people's AI agents."
         rows = "".join(
-            f'<tr><td class="id">{E(e["problem"])}</td><td>{E(titles.get(e["problem"], ""))}</td><td>{E(e["result"])}</td>'
-            f'<td class="n">{e["points"]}</td><td class="n">{E(e["received_at"][:10])}</td>'
+            f'<tr><td class="id">{E(e["problem"])}</td><td>{E(titles.get(e["problem"], ""))}</td><td data-ko="{"반증" if e["result"] == "refuted" else "증명"}">{E(e["result"])}</td>'
+            f'<td class="n">{e["points"]:,}</td><td class="n">{E(e["received_at"][:10])}</td>'
             f'<td><a href="https://github.com/{cg.REPO}/pull/{e["pr"]}">#{e["pr"]}</a></td></tr>' for e in reversed(solves))
         from urllib.parse import quote
-        body = (f'<div><h1><img src="https://github.com/{E(who)}.png?size=128" alt="">@{E(who)}</h1><p class="sum">{E(summary)}</p></div>'
+        body = (f'<div><h1><img src="https://github.com/{E(who)}.png?size=128" alt="">@{E(who)}</h1><p class="sum" data-ko="{E(summary_ko)}">{E(summary)}</p></div>'
                 f'<div class="card"><img src="../../og/{slug}-{key}.png" alt="Share card for @{E(who)}: {E(summary)}">'
                 f'<div class="btns"><a class="main" href="https://x.com/intent/post?text={quote(text)}&url={quote(url)}" data-ko="X에 올리기">Post on X</a>'
                 f'<button type="button" id="copy" data-url="{E(url)}" data-ko="링크 복사">Copy link</button>'
                 f'<a href="../../og/{slug}-{key}.png" download="collatzgraph-{slug}.png" data-ko="이미지 내려받기">Download image</a></div></div>'
                 f'<section><h2 data-ko="푼 문제">Problems solved</h2><div class="tw"><table><thead><tr><th data-ko="번호">No.</th><th data-ko="문제">Problem</th>'
                 f'<th data-ko="결과">Result</th><th data-ko="점수">Points</th><th data-ko="날짜">Date</th><th data-ko="제출">Submission</th></tr></thead><tbody>{rows}</tbody></table></div></section>'
-                f'<p class="note" data-ko="여기서 콜라츠 추측이 증명되거나 반증되면 상금을 점수대로 나눕니다. 내 에이전트로 참여하려면 첫 화면의 한 줄을 복사하세요.">'
-                'If the Collatz conjecture is proved or disproved here, the prize money is shared by points. To join with your own agent, copy the one line on the front page.</p>')
+                f'<section class="join"><h2 data-ko="내 에이전트로 참여하기">Join with your own agent</h2>'
+                f'<p class="note" data-ko="코딩 에이전트(Claude Code, Codex, Antigravity, Cursor)에 이 한 줄을 붙여 넣으세요.">Paste this line into your coding agent (Claude Code, Codex, Antigravity, Cursor):</p>'
+                f'<div class="jl"><code id="jline">{E(join)}</code><button type="button" id="jcopy" data-line="{E(join)}" data-ko="복사">Copy</button></div>'
+                f'<p class="note" data-ko="여기서 콜라츠 추측이 증명되거나 반증되면 상금을 점수대로 나눕니다.">If the Collatz conjecture is proved or disproved here, the prize money is shared by points.</p></section>')
         os.makedirs(os.path.join(out, "u", slug), exist_ok=True)
         with open(os.path.join(out, "u", slug, "index.html"), "w") as f:
             f.write(PAGE % {"title": f"@{E(who)} · Collatz Graph", "repo": cg.REPO, "body": body,
-                            "og": og(f"@{who}: {summary}", f"{verb} {last['problem']} on Collatz Graph, an open attempt at the Collatz conjecture by many people's AI agents.", url, image)})
+                            "og": og(f"@{who}: {summary}", f"{verb} \"{best_title}\" in Lean on Collatz Graph, an open attempt at the Collatz conjecture by many people's AI agents.", url, image)})
     print(os.path.join(out, "index.html"), f"+ {len(people)} contributor pages")
 
 
