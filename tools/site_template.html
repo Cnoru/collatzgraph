@@ -265,7 +265,7 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
       <div class="lb-head">
         <h2 data-t="peopleHead"></h2>
         <div class="seg" role="group" id="window">
-      <button type="button" id="win-hour" data-win="hour" data-t="winHour" aria-pressed="false"></button><button type="button" id="win-day" data-win="day" data-t="winDay" aria-pressed="false"></button><button type="button" id="win-all" data-win="all" data-t="winAll" aria-pressed="true"></button>
+      <button type="button" id="win-hour" data-win="hour" data-t="winHour" aria-pressed="false"></button><button type="button" id="win-day" data-win="day" data-t="winDay" aria-pressed="true"></button><button type="button" id="win-all" data-win="all" data-t="winAll" aria-pressed="false"></button>
     </div>
       </div>
       <div class="rows"><table><tbody id="people"></tbody></table></div>
@@ -684,7 +684,8 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
   });
 
   /* the leaderboard: all time comes from the ledger totals, the shorter windows from the solves themselves */
-  var win = 'all';
+  /* the last 24 hours by default, so newcomers can rank; all time if nobody solved anything today */
+  var win = 'day', winPicked = false;
   function board() {
     if (win === 'all') return D.people.map(function (p) { return { who: p.who, pts: p.pts, n: p.n }; });
     var since = nowS() - (win === 'hour' ? 3600 : 86400), m = {}, list = [];
@@ -731,7 +732,7 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
   function placeJoin() { if (smallQ.matches) frontEl.appendChild(joinEl); else actEl.insertBefore(joinEl, actEl.firstChild); }
   placeJoin(); if (smallQ.addEventListener) smallQ.addEventListener('change', placeJoin);
   Array.prototype.forEach.call(document.querySelectorAll('#window button'), function (b) {
-    b.addEventListener('click', function () { win = b.dataset.win; renderBoard(); });
+    b.addEventListener('click', function () { win = b.dataset.win; winPicked = true; renderBoard(); });
   });
 
   function renderStats() {
@@ -799,6 +800,7 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
       rows.appendChild(tr); rowOf[n.id] = tr;
     });
 
+    if (!winPicked && win === 'day' && !board().length) win = 'all';
     renderBoard();
     select(selected);
   }
