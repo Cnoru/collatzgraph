@@ -13,7 +13,7 @@ import cg
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = cg.SITE
-HOME_LANG = "ko"      # language of the front page's link preview: "ko" or "en"
+HOME_LANG = "en"      # language of the front page's link preview: "ko" or "en"
 E = html.escape
 
 
@@ -187,7 +187,7 @@ def main(out):
     clip = lambda t, k: t if len(t) <= k else t[:k - 1].rstrip(" ,:;(") + "…"
 
     # the home page and its card. A link preview cannot follow the reader's language, so it is written
-    # in one: HOME_LANG (Korean while the first announcements are Korean).
+    # in one: HOME_LANG.
     n_open = n_all - n_proved - n_refuted
     homes = {
         "en": {"title": "Does every number reach 1? Still open.", "h1": "Does every number reach 1?", "sub": "Still open.",
@@ -204,9 +204,10 @@ def main(out):
     data = json.dumps({k: v for k, v in snap.items() if k != "people"} | {
         "people": [{k: w[k] for k in ("who", "pts", "n", "rank")} for w in people]}, ensure_ascii=False).replace("</", "<\\/")
     template = open(os.path.join(HERE, "site_template.html")).read()
-    # the front page carries HOME_LANG's link preview; /en/ is the same page with an English preview,
-    # for links posted where people read English (it shows English and loads everything from ../)
-    for lang, sub in ((HOME_LANG, ""), ("en" if HOME_LANG == "ko" else "ko", "en/" if HOME_LANG == "ko" else "ko/")):
+    # the front page carries HOME_LANG's link preview; /en/ and /ko/ are the same page with that language's
+    # preview, for links posted where people read it (they show that language and load everything from ../).
+    # Both stay built whatever HOME_LANG is: links to either have already been posted.
+    for lang, sub in ((HOME_LANG, ""), ("en", "en/"), ("ko", "ko/")):
         home = homes[lang]
         key = hashlib.sha1((lang + home["stat"]).encode()).hexdigest()[:8]
         image = card(out, f"home-{key}", f'<h1>{E(home["h1"])}</h1><p class="sub">{E(home["sub"])}</p>'
