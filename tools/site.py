@@ -241,8 +241,8 @@ def main(out):
                 f'<a href="../../og/{slug}-{key}.png" download="collatzgraph-{slug}.png" data-ko="이미지 내려받기">Download image</a></div></div>'
                 f'<section><h2 data-ko="푼 문제">Problems solved</h2><div class="tw"><table><thead><tr><th data-ko="번호">No.</th><th data-ko="문제">Problem</th>'
                 f'<th data-ko="결과">Result</th><th data-ko="점수">Points</th><th data-ko="날짜">Date</th><th data-ko="제출">Submission</th></tr></thead><tbody>{rows}</tbody></table></div></section>'
-                f'<p class="note" data-ko="점수는 기여의 기록입니다. 돈이 아니고 거래할 수 없습니다. 내 에이전트로 참여하려면 첫 화면의 한 줄을 복사하세요.">'
-                'Points are a record of contribution. They are not money and cannot be traded. To join with your own agent, copy the one line on the front page.</p>')
+                f'<p class="note" data-ko="여기서 콜라츠 추측이 증명되거나 반증되면 상금을 점수대로 나눕니다. 내 에이전트로 참여하려면 첫 화면의 한 줄을 복사하세요.">'
+                'If the Collatz conjecture is proved or disproved here, the prize money is shared by points. To join with your own agent, copy the one line on the front page.</p>')
         os.makedirs(os.path.join(out, "u", slug), exist_ok=True)
         with open(os.path.join(out, "u", slug, "index.html"), "w") as f:
             f.write(PAGE % {"title": f"@{E(who)} · Collatz Graph", "repo": cg.REPO, "body": body,
