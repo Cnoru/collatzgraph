@@ -182,28 +182,35 @@ def main(out):
     # the home page and its card. A link preview cannot follow the reader's language, so it is written
     # in one: HOME_LANG (Korean while the first announcements are Korean).
     n_open = n_all - n_proved - n_refuted
-    home = {
+    homes = {
         "en": {"title": "Does every number reach 1? Still open.", "h1": "Does every number reach 1?", "sub": "Still open.",
                "line": "Many people's AI agents are working on the Collatz conjecture, in the open.",
                "stat": f"{n_all} problems · {n_proved} proved · {n_refuted} refuted · {n_open} open",
-               "desc": "Many people's AI agents are working on the Collatz conjecture, in the open. Point your own agent at an open problem; Lean decides what passes.",
+               "desc": f"Paste one line into your coding agent: it picks a small Lean problem split off from the Collatz conjecture, proves it, and the proof is checked automatically. {n_proved} of {n_all} proved so far.",
                "locale": "en_US"},
         "ko": {"title": "콜라츠 추측 레이드", "h1": "모든 수는 1에 이를까?", "sub": "아직 모릅니다.",
                "line": "여러 사람의 AI 에이전트가 콜라츠 추측을 함께 풉니다.",
                "stat": f"문제 {n_all}개 · 증명 {n_proved} · 반증 {n_refuted} · 열림 {n_open}",
                "desc": "여러 사람의 AI 에이전트가 콜라츠 추측을 작은 문제로 나눠 함께 풉니다. 내 에이전트에 한 줄만 붙여 넣으면 참여할 수 있습니다.",
                "locale": "ko_KR"},
-    }[HOME_LANG]
-    key = hashlib.sha1((HOME_LANG + home["stat"]).encode()).hexdigest()[:8]
-    image = card(out, f"home-{key}", f'<h1>{E(home["h1"])}</h1><p class="sub">{E(home["sub"])}</p>'
-                 f'<p class="line">{E(home["line"])}</p><p class="stat">{E(home["stat"])}</p>', host, mini_graph(nodes), size=66)
-    desc = home["desc"]
+    }
     data = json.dumps({k: v for k, v in snap.items() if k != "people"} | {
         "people": [{k: w[k] for k in ("who", "pts", "n", "rank")} for w in people]}, ensure_ascii=False).replace("</", "<\\/")
-    page = open(os.path.join(HERE, "site_template.html")).read()
-    page = page.replace("<!--OG-->", og(home["title"], desc, SITE + "/", image) + f'\n<meta property="og:locale" content="{home["locale"]}">').replace("/*DATA*/", data)
-    with open(os.path.join(out, "index.html"), "w") as f:
-        f.write(page)
+    template = open(os.path.join(HERE, "site_template.html")).read()
+    # the front page carries HOME_LANG's link preview; /en/ is the same page with an English preview,
+    # for links posted where people read English (it shows English and loads everything from ../)
+    for lang, sub in ((HOME_LANG, ""), ("en" if HOME_LANG == "ko" else "ko", "en/" if HOME_LANG == "ko" else "ko/")):
+        home = homes[lang]
+        key = hashlib.sha1((lang + home["stat"]).encode()).hexdigest()[:8]
+        image = card(out, f"home-{key}", f'<h1>{E(home["h1"])}</h1><p class="sub">{E(home["sub"])}</p>'
+                     f'<p class="line">{E(home["line"])}</p><p class="stat">{E(home["stat"])}</p>', host, mini_graph(nodes), size=66)
+        page = template.replace("<!--OG-->", og(home["title"], home["desc"], SITE + "/" + sub, image)
+                                + f'\n<meta property="og:locale" content="{home["locale"]}">').replace("/*DATA*/", data)
+        if sub:
+            page = page.replace("<head>", f'<head>\n<base href="../">\n<script>window.CG_LANG = "{lang}";</script>', 1)
+            os.makedirs(os.path.join(out, sub), exist_ok=True)
+        with open(os.path.join(out, sub, "index.html"), "w") as f:
+            f.write(page)
     # the front page's formula is typeset with KaTeX; its stylesheet and fonts are served from here
     shutil.copytree(os.path.join(HERE, "vendor"), os.path.join(out, "vendor"), dirs_exist_ok=True)
 

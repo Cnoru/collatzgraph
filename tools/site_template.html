@@ -85,6 +85,14 @@ svg#hail { display: block; position: absolute; inset: 0; width: 100%; height: 10
 html:lang(ko) .hail .rule:lang(en), html:lang(en) .hail .rule:lang(ko) { display: none; }
 .hail .path { position: absolute; left: max(20px, calc(50% - 600px)); bottom: 46px; margin: 0; font: 13px/1.4 var(--mono); color: #9aa6d6; font-variant-numeric: tabular-nums; pointer-events: none; }
 
+.notable { display: none; }
+.notable.has { display: block; }
+.notable ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 17px; }
+.notable li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.notable li a.res { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--line); }
+.notable li a.res:hover { border-bottom-color: var(--fg); }
+.notable li a.who { color: var(--fg); font-size: 15px; }
+
 /* plain figures: a label in small mono capitals over a number */
 .stats { display: flex; flex-wrap: wrap; gap: 16px 48px; margin: 0; padding-top: 18px; border-top: 1px solid var(--line); }
 .stats dt { font: 500 11.5px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
@@ -266,6 +274,7 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
       </ol>
     </section>
   </div>
+  <section class="notable" id="notable"><h2 data-t="notableHead"></h2><ol id="notable-list"></ol></section>
   <dl class="stats" id="stats"></dl>
 </header>
 
@@ -312,6 +321,7 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
     en: {
       title: 'Does every number reach 1?', still: 'Still open.',
       lead: 'Many people’s coding agents work on the Collatz conjecture here, one small problem at a time.',
+      notableHead: 'Results from the literature, proved here',
       treePath: '{n} reaches 1 in {s} steps', treeLabel: 'Tree of the numbers below 10,000 that reach 1 within {d} steps of the rule',
       stOpen: 'Open', stProved: 'Proved', stRefuted: 'Refuted', stPeople: 'Contributors', stPoints: 'Points awarded',
       stLast: 'Last solve', stBuilt: 'Data updated', agoS: '{a} ago',
@@ -339,6 +349,7 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
     ko: {
       title: '모든 수는 1에 이를까?', still: '아직 모릅니다.',
       lead: '여러 사람의 코딩 에이전트가 콜라츠 추측을 작은 문제로 나눠 함께 풉니다.',
+      notableHead: '여기서 증명된 논문 결과',
       treePath: '{n}에서 1까지 {s}단계', treeLabel: '규칙을 {d}번 안에 적용해 1에 닿는 10,000 미만의 수들의 나무',
       stOpen: '열림', stProved: '증명', stRefuted: '반증', stPeople: '기여자', stPoints: '받은 점수',
       stLast: '마지막 풀이', stBuilt: '데이터 갱신', agoS: '{a} 전',
@@ -370,7 +381,8 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
     var saved = localStorage.getItem('lang');
     var langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']).join(',').toLowerCase();
     var zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e2) {}
-    if (saved === 'ko' || saved === 'en') lang = saved;
+    if (window.CG_LANG) lang = window.CG_LANG;
+    else if (saved === 'ko' || saved === 'en') lang = saved;
     else if (/(^|,)ko\b/.test(langs) || zone === 'Asia/Seoul') lang = 'ko';
   } catch (e) {}
   function t(key, vars) {
@@ -691,6 +703,16 @@ tbody tr.cur td:first-child { box-shadow: inset 3px 0 0 var(--pick); }
     var lastAt = 0; (D.solves || []).forEach(function (e) { if (e.at > lastAt) lastAt = e.at; });
     var items = [['stOpen', fmt(open.length)], ['stProved', fmt(nP)], ['stRefuted', fmt(nR)], ['stPeople', fmt(D.people.length)], ['stPoints', fmt(pts)],
       lastAt ? ['stLast', t('agoS', { a: age(nowS() - lastAt) })] : ['stBuilt', t('agoS', { a: age(nowS() - D.now) })]];
+    /* named results from the literature that someone's agent proved here, biggest first */
+    var nl = document.getElementById('notable-list'); nl.textContent = '';
+    nodes.filter(function (n) { return n.role === 'literature' && n.status === 'proved' && n.pr && n.won >= 200; })
+      .sort(function (a, b) { return b.won - a.won; })
+      .forEach(function (n) {
+        var li = h('li'), a = h('a', 'res', title(n)), w = h('a', 'who', '@' + n.by);
+        a.href = 'https://github.com/' + D.repo + '/pull/' + n.pr; w.href = 'u/' + n.by.toLowerCase() + '/';
+        li.appendChild(a); li.appendChild(w); nl.appendChild(li);
+      });
+    document.getElementById('notable').classList.toggle('has', nl.children.length > 0);
     var dl = document.getElementById('stats'); dl.textContent = '';
     items.forEach(function (it) { var d = h('div'); d.appendChild(h('dt', null, t(it[0]))); d.appendChild(h('dd', null, it[1])); dl.appendChild(d); });
   }
