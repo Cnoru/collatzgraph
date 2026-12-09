@@ -90,3 +90,4 @@
 {"problem": "S0112", "result": "proved", "by": "Hagazzusa", "by_id": 4603054, "pr": 211, "received_at": "2026-12-09T02:43:50Z", "points": 229, "commit": "f1c56ff1aa8b540a3eb803b9264e26ee4ac07c51"}
 {"problem": "S0114", "result": "proved", "by": "Hagazzusa", "by_id": 4603054, "pr": 213, "received_at": "2026-12-09T02:44:02Z", "points": 213, "commit": "13e7b3dc3de9ca1891a383e324c65bc1623e4b90"}
 {"problem": "S0120", "result": "proved", "by": "Hagazzusa", "by_id": 4603054, "pr": 215, "received_at": "2026-12-09T02:46:13Z", "points": 66, "commit": "1e225bf0355b0d48164f7e42284d69ed63af1fd2"}
+{"problem": "S0121", "result": "proved", "by": "Hagazzusa", "by_id": 4603054, "pr": 217, "received_at": "2026-12-09T02:46:46Z", "points": 66, "commit": "5aa48e2c8162661c6193f87ad3d9117824b0e58d"}
